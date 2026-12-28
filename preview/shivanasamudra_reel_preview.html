@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shivanasamudra 1902 — 9:16 Reel Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    canvas#reelCanvas {
+      aspect-ratio: 9 / 16;
+      display: block;
+    }
+    .scene-item.active {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 12%, var(--card));
+    }
+    .scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--border);
+      outline: none;
+    }
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: var(--primary);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Shivanasamudra (1902) — Interactive 9:16 Reel Preview</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          66-second animated storyboard • 9 scenes • Kannada + English kinetic captions • Live 0 → 147 ಕಿ.ಮೀ counter
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">9:16 Vertical</span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">01:15.8 Total</span>
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Player Column -->
+      <div class="lg:col-span-5 flex flex-col items-center gap-3">
+        <div class="w-full max-w-[330px] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-lg">
+          <canvas id="reelCanvas" width="360" height="640" class="w-full h-auto"></canvas>
+        </div>
+
+        <!-- Scrubber & Time -->
+        <div class="w-full max-w-[330px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+          <div class="space-y-1.5">
+            <input id="scrubber" type="range" min="0" max="75.8" step="0.05" value="0" class="scrubber w-full" />
+            <div class="flex items-center justify-between text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+              <span id="timeCurrent">00:00.0</span>
+              <span id="sceneBadge" class="text-[var(--foreground)] font-sans font-medium">Scene 1 / 9</span>
+              <span>01:15.8</span>
+            </div>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="playBtn" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+                Play
+              </button>
+              <button id="restartBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--foreground)] text-xs hover:opacity-80 transition cursor-pointer">
+                Restart
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="speedSelect" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs cursor-pointer">
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+              </select>
+              <button id="sfxBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] text-xs hover:opacity-80 transition cursor-pointer">
+                SFX: Off
+              </button>
+            </div>
+          </div>
+
+          <!-- Language Toggle -->
+          <div class="flex items-center justify-between pt-2 border-t border-[var(--border)] text-xs">
+            <span class="text-[var(--muted-foreground)]">Subtitles</span>
+            <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
+              <button data-lang="kn" class="lang-btn px-2.5 py-1 cursor-pointer">KN</button>
+              <button data-lang="en" class="lang-btn px-2.5 py-1 border-l border-[var(--border)] cursor-pointer">EN</button>
+              <button data-lang="both" class="lang-btn px-2.5 py-1 border-l border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Both</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storyboard List Column -->
+      <div class="lg:col-span-7 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">Scene-by-Scene Storyboard</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Click any scene to jump</span>
+        </div>
+        <div id="sceneList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_DURATION = 75.8;
+
+    const SCENES = [
+      {
+        id: 1,
+        start: 0,
+        end: 6.0,
+        title: "Hook: Waterfall → Electricity",
+        keyword: "ಜಲಪಾತ → ಬೆಳಕು!",
+        keywordEn: "WATERFALL → LIGHT!",
+        kn: "ಒಂದು ಜಲಪಾತ... ಏಷ್ಯಾದ ಮೊದಲ ವಿದ್ಯುತ್ ದೀಪಗಳನ್ನೇ ಬೆಳಗಿಸ್ತು! ಅದೂ ನಮ್ಮ ಕರ್ನಾಟಕದಲ್ಲೇ!",
+        en: "A waterfall... lit up Asia’s first electric streetlights! Right here in our Karnataka!",
+        sfx: "Waterfall roar → electric spark"
+      },
+      {
+        id: 2,
+        start: 6.0,
+        end: 14.0,
+        title: "Setting: Shivanasamudra, 1902",
+        keyword: "1902 • 91 ಮೀ!",
+        keywordEn: "1902 • 91m DROP!",
+        kn: "ಇದು 1902! ಕಾವೇರಿ ನದಿಯ ಶಿವನಸಮುದ್ರ. ಸುಮಾರು 91 ಮೀಟರ್ ಎತ್ತರದಿಂದ ಧುಮುಕುವ ನೀರು.",
+        en: "This is 1902! Shivanasamudra on the Kaveri River. Water plunging 91 meters high.",
+        sfx: "Map zoom swoosh + rushing water"
+      },
+      {
+        id: 3,
+        start: 14.0,
+        end: 22.2,
+        title: "Problem: Built for KGF Gold Mines",
+        keyword: "ಕೆ.ಜಿ.ಎಫ್!",
+        keywordEn: "KGF GOLD MINES?",
+        kn: "ಆದರೆ ಇದನ್ನ ಕಟ್ಟಿದ್ದು ಬೆಂಗಳೂರಿಗೆ ಅಲ್ಲ... ಚಿನ್ನದ ಗಣಿ ಕೆ.ಜಿ.ಎಫ್‌ಗೆ! ಕ್ರೇನ್ ಇಲ್ಲ, ಲಾರಿ ಇಲ್ಲ — ನೀವಾಗಿದ್ರೆ ಏನ್ ಮಾಡ್ತಿದ್ರಿ?",
+        en: "But it wasn't built for Bengaluru — it was for KGF! No cranes, no trucks — what would you have done?",
+        sfx: "Pickaxe clank + suspenseful ding"
+      },
+      {
+        id: 4,
+        start: 22.2,
+        end: 29.4,
+        title: "Logistics: 8 Mysore Elephants",
+        keyword: "8 ಆನೆಗಳು!",
+        keywordEn: "8 ELEPHANTS!",
+        kn: "ಮೈಸೂರು ಸಂಸ್ಥಾನದ 8 ಆನೆಗಳು, ಎತ್ತಿನ ಗಾಡಿಗಳಲ್ಲಿ ಭಾರಿ ಯಂತ್ರಗಳನ್ನ ಕಾಡಿನ ಒಳಗೆ ಎಳೆದುಕೊಂಡು ಹೋದವು!",
+        en: "8 elephants from the Mysore Kingdom and bullock carts hauled the massive machines through the jungle!",
+        sfx: "Heavy footsteps + wood creak"
+      },
+      {
+        id: 5,
+        start: 29.4,
+        end: 40.0,
+        title: "Turbine & 147 km Power Line",
+        keyword: "COUNTER",
+        keywordEn: "COUNTER",
+        kn: "ನೀರಿನ ರಭಸದಿಂದ ಟರ್ಬೈನ್ ತಿರುಗಿತು. 147 ಕಿ.ಮೀ ದೂರದ ಕೆ.ಜಿ.ಎಫ್‌ಗೆ ಕರೆಂಟ್ ಹರಿಯಿತು!",
+        en: "Rushing water spun the turbines. Power flowed 147 km all the way to KGF!",
+        sfx: "Turbine hum + high-voltage zip"
+      },
+      {
+        id: 6,
+        start: 40.0,
+        end: 44.5,
+        title: "Scale: First in Asia",
+        keyword: "ಏಷ್ಯಾದಲ್ಲೇ #1",
+        keywordEn: "#1 IN ASIA",
+        kn: "ಇಲ್ಲಿಂದಲೇ ಏಷ್ಯಾದ ಮೊದಲ ಬೃಹತ್ ಜಲವಿದ್ಯುತ್ ಕ್ರಾಂತಿ ಶುರುವಾಯ್ತು!",
+        en: "From here, Asia’s first major hydroelectric revolution began!",
+        sfx: "Uplifting orchestral swell"
+      },
+      {
+        id: 7,
+        start: 44.5,
+        end: 56.0,
+        title: "Twist: Bengaluru Lights Up (1905)",
+        keyword: "1905 • ಬೆಂಗಳೂರು!",
+        keywordEn: "1905 • BENGALURU!",
+        kn: "ಆಮೇಲೆ ಒಂದು ಟ್ವಿಸ್ಟ್! 1905 ಆಗಸ್ಟ್ 5 ರಂದು, ಬೆಂಗಳೂರಿನ ಸೀಮೆಎಣ್ಣೆ ದೀಪಗಳು ಆರಿ... ವಿದ್ಯುತ್ ದೀಪಗಳು ಬೆಳಗಿದವು!",
+        en: "Then a twist! On Aug 5, 1905, Bengaluru’s kerosene lamps turned into electric streetlights!",
+        sfx: "Switch CLUNK → warm chime"
+      },
+      {
+        id: 8,
+        start: 56.0,
+        end: 65.2,
+        title: "Legacy: Still Running 120+ Years",
+        keyword: "120+ ವರ್ಷ!",
+        keywordEn: "120+ YEARS!",
+        kn: "ಈಗ ಕೆ.ಜಿ.ಎಫ್ ಗಣಿ 2001ರಲ್ಲಿ ನಿಂತಿದೆ. ಆದ್ರೆ ಶಿವನಸಮುದ್ರ ಇವತ್ತಿಗೂ ಬೆಳಕು ಕೊಡ್ತಾನೇ ಇದೆ!",
+        en: "KGF closed in 2001, yet Shivanasamudra still generates power 120+ years later!",
+        sfx: "Soft wind → inspiring chord"
+      },
+      {
+        id: 9,
+        start: 65.2,
+        end: 75.8,
+        title: "CTA: Share & Follow",
+        keyword: "ಶೇರ್ ಮಾಡಿ!",
+        keywordEn: "SHARE & FOLLOW!",
+        kn: "ಒಂದು ಚಿನ್ನದ ಗಣಿಯಿಂದ ಬೆಂಗಳೂರು ಟೆಕ್ ಸಿಟಿ ಆದ ಕಥೆ! ಮಂಡ್ಯ, ಕೆ.ಜಿ.ಎಫ್, ಬೆಂಗಳೂರು ಗೆಳೆಯರಿಗೆ ಶೇರ್ ಮಾಡಿ!",
+        en: "Share this Karnataka story with your Mandya, KGF, and Bengaluru friends!",
+        sfx: "Pop + confetti ding"
+      }
+    ];
+
+    const canvas = document.getElementById("reelCanvas");
+    const ctx = canvas.getContext("2d");
+    const scrubber = document.getElementById("scrubber");
+    const playBtn = document.getElementById("playBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const speedSelect = document.getElementById("speedSelect");
+    const sfxBtn = document.getElementById("sfxBtn");
+    const timeCurrent = document.getElementById("timeCurrent");
+    const sceneBadge = document.getElementById("sceneBadge");
+    const sceneList = document.getElementById("sceneList");
+
+    let currentTime = 0;
+    let isPlaying = false;
+    let lastTimestamp = null;
+    let playbackRate = 1;
+    let subtitleMode = "both";
+    let sfxEnabled = false;
+    let lastSceneId = -1;
+    let audioCtx = null;
+
+    // Build scene list
+    SCENES.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.className = "scene-item w-full text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] transition cursor-pointer hover:opacity-95";
+      btn.dataset.id = s.id;
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-semibold text-[var(--foreground)]">${s.id}. ${s.title}</span>
+          <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${formatTimeShort(s.start)}–${formatTimeShort(s.end)}</span>
+        </div>
+        <p class="text-xs text-[var(--foreground)] leading-snug">${s.kn}</p>
+        <p class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5 italic">${s.en}</p>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1.5 flex items-center gap-1.5">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+          <span>SFX: ${s.sfx}</span>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        currentTime = s.start + 0.01;
+        scrubber.value = currentTime;
+        lastSceneId = -1;
+        if (sfxEnabled) playSceneCue(s.id);
+        renderFrame(currentTime);
+        updateUI();
+      });
+      sceneList.appendChild(btn);
+    });
+
+    function formatTimeShort(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function formatTimeFull(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const d = Math.floor((sec % 1) * 10);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${d}`;
+    }
+
+    function getActiveScene(t) {
+      return SCENES.find((s) => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
+    }
+
+    // Subtle procedural SFX cues (Web Audio)
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playSceneCue(sceneId) {
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const freqs = { 1: 220, 2: 330, 3: 196, 4: 140, 5: 440, 6: 523.25, 7: 587.33, 8: 493.88, 9: 659.25 };
+        osc.type = sceneId === 5 ? "sawtooth" : sceneId === 7 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freqs[sceneId] || 300, now);
+        osc.frequency.exponentialRampToValueAtTime((freqs[sceneId] || 300) * (sceneId === 1 ? 2.2 : 1.3), now + 0.18);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    // Drawing Helpers
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawBolt(x1, y1, x2, y2, seed, color = "#facc15") {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      const steps = 8;
+      for (let i = 1; i < steps; i++) {
+        const p = i / steps;
+        const jx = Math.sin(seed * 12 + i * 7.3) * 14;
+        const jy = Math.cos(seed * 9 + i * 5.1) * 7;
+        ctx.lineTo(x1 + (x2 - x1) * p + jx, y1 + (y2 - y1) * p + jy);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Scene Renderers (360 x 640)
+    function drawScene1(p, t) {
+      // Twilight sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, 640);
+      sky.addColorStop(0, "#0b192c");
+      sky.addColorStop(0.55, "#114b5f");
+      sky.addColorStop(1, "#092635");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Stars
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      for (let i = 0; i < 25; i++) {
+        const sx = (i * 73) % 360;
+        const sy = (i * 41) % 240;
+        ctx.globalAlpha = 0.35 + 0.5 * Math.sin(t * 3 + i);
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      ctx.globalAlpha = 1;
+
+      // Cliff walls
+      ctx.fillStyle = "#14532d";
+      ctx.beginPath();
+      ctx.moveTo(0, 220);
+      ctx.lineTo(105, 250);
+      ctx.lineTo(120, 520);
+      ctx.lineTo(0, 540);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#0f3d23";
+      ctx.beginPath();
+      ctx.moveTo(360, 210);
+      ctx.lineTo(255, 245);
+      ctx.lineTo(240, 520);
+      ctx.lineTo(360, 540);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cascading twin waterfall
+      const wfGrad = ctx.createLinearGradient(120, 240, 240, 520);
+      wfGrad.addColorStop(0, "#bae6fd");
+      wfGrad.addColorStop(0.5, "#38bdf8");
+      wfGrad.addColorStop(1, "#0284c7");
+      ctx.fillStyle = wfGrad;
+      ctx.fillRect(118, 245, 48, 250);
+      ctx.fillRect(194, 245, 48, 250);
+
+      // Moving water streaks
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      for (let i = 0; i < 14; i++) {
+        const oy = ((t * 210 + i * 38) % 240);
+        const colX = i % 2 === 0 ? 124 + (i * 9) % 32 : 200 + (i * 11) % 32;
+        ctx.fillRect(colX, 248 + oy, 3, 28);
+      }
+
+      // Mist glow
+      const mist = ctx.createRadialGradient(180, 480, 10, 180, 480, 120);
+      mist.addColorStop(0, "rgba(186, 230, 253, 0.7)");
+      mist.addColorStop(1, "rgba(186, 230, 253, 0)");
+      ctx.fillStyle = mist;
+      ctx.fillRect(40, 380, 280, 180);
+
+      // Electric sparks shooting out toward horizon
+      const pulse = Math.min(1, p * 1.6);
+      drawBolt(142, 340, 30, 190 + Math.sin(t * 9) * 12, t * 4);
+      drawBolt(218, 340, 330, 190 + Math.cos(t * 9) * 12, t * 4 + 2);
+      if (pulse > 0.3) {
+        drawBolt(180, 460, 180, 175, t * 5 + 1, "#fef08a");
+      }
+
+      // Distant city silhouette lighting up
+      ctx.fillStyle = "#08121e";
+      const bldgs = [[10, 500, 32, 140], [46, 470, 26, 170], [288, 465, 28, 175], [320, 495, 34, 145]];
+      bldgs.forEach(([bx, by, bw, bh]) => {
+        ctx.fillRect(bx, by, bw, bh);
+        if (p > 0.35) {
+          ctx.fillStyle = "#fde047";
+          for (let wy = by + 12; wy < 560; wy += 16) {
+            for (let wx = bx + 6; wx < bx + bw - 6; wx += 10) {
+              if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 4, 6);
+            }
+          }
+          ctx.fillStyle = "#08121e";
+        }
+      });
+    }
+
+    function drawScene2(p, t) {
+      // Topographic map zoom
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#134e4a");
+      bg.addColorStop(1, "#0f2e1f");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      ctx.save();
+      const zoom = 1 + p * 0.25;
+      ctx.translate(180, 300);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-180, -300);
+
+      // Stylized terrain rings
+      const contours = [
+        { r: 170, c: "#166534" },
+        { r: 130, c: "#15803d" },
+        { r: 90, c: "#22c55e" },
+        { r: 52, c: "#4ade80" }
+      ];
+      contours.forEach((ct, i) => {
+        ctx.fillStyle = ct.c;
+        ctx.globalAlpha = 0.28 + i * 0.1;
+        ctx.beginPath();
+        ctx.ellipse(180, 310, ct.r * 1.1, ct.r * 0.85, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Kaveri river ribbon
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-20, 210);
+      ctx.bezierCurveTo(90, 260, 140, 240, 180, 310);
+      ctx.bezierCurveTo(220, 370, 280, 340, 390, 410);
+      ctx.stroke();
+
+      // Pulsing Red Map Pin
+      const pulseR = 12 + (t * 28) % 34;
+      ctx.strokeStyle = `rgba(248,113,113,${Math.max(0, 1 - pulseR / 46)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(180, 310, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(180, 290, 13, Math.PI, 0);
+      ctx.lineTo(180, 314);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(180, 290, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // Vertical 91m height bar readout
+      const barH = Math.min(130, p * 180);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(290, 390);
+      ctx.lineTo(290, 390 - barH);
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("91 m", 290, 378 - barH);
+      ctx.font = "12px sans-serif";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText("Kaveri River", 180, 415);
+    }
+
+    function drawScene3(p, t) {
+      // Underground KGF gold mine shaft
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#1c1917");
+      bg.addColorStop(0.6, "#292524");
+      bg.addColorStop(1, "#0c0a09");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Tunnel arches receding
+      for (let i = 0; i < 6; i++) {
+        const s = 1 - i * 0.13;
+        ctx.strokeStyle = `rgba(120,113,108,${0.45 - i * 0.05})`;
+        ctx.lineWidth = 8 * s;
+        ctx.strokeRect(180 - 150 * s, 290 - 120 * s, 300 * s, 220 * s);
+      }
+
+      // Gold veins glinting
+      for (let i = 0; i < 12; i++) {
+        const gx = 40 + (i * 57) % 280;
+        const gy = 180 + (i * 71) % 260;
+        ctx.fillStyle = "#facc15";
+        ctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(t * 2.5 + i));
+        ctx.beginPath();
+        ctx.arc(gx, gy, 3 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Swaying lantern glow
+      const sway = Math.sin(t * 2.4) * 18;
+      const lx = 180 + sway;
+      const ly = 240;
+      const lg = ctx.createRadialGradient(lx, ly, 4, lx, ly, 110);
+      lg.addColorStop(0, "rgba(253, 224, 71, 0.7)");
+      lg.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(lx - 110, ly - 110, 220, 220);
+
+      ctx.strokeStyle = "#78716c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(180, 120);
+      ctx.lineTo(lx, ly - 8);
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(lx - 7, ly - 8, 14, 18);
+
+      // Bouncing question mark
+      if (p > 0.45) {
+        const bounce = Math.abs(Math.sin(t * 5)) * 12;
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 92px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("?", 180, 415 - bounce);
+      }
+    }
+
+    function drawScene4(p, t) {
+      // Jungle sunbeams + 8 stylized elephants hauling turbine
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#064e3b");
+      bg.addColorStop(0.6, "#14532d");
+      bg.addColorStop(1, "#3f2e21");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Volumetric sunbeams
+      ctx.save();
+      ctx.fillStyle = "rgba(254, 249, 195, 0.12)";
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(40 + i * 85, 0);
+        ctx.lineTo(95 + i * 85, 0);
+        ctx.lineTo(15 + i * 85, 500);
+        ctx.lineTo(-40 + i * 85, 500);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Ground path
+      ctx.fillStyle = "#5c4033";
+      ctx.fillRect(0, 405, 360, 235);
+      ctx.fillStyle = "#442c22";
+      ctx.fillRect(0, 430, 360, 210);
+
+      // Moving procession
+      const offset = (p * 110) % 120;
+
+      // Rope line
+      ctx.strokeStyle = "#d6b88d";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(20 + offset * 0.25, 392);
+      ctx.lineTo(295 + offset * 0.25, 392);
+      ctx.stroke();
+
+      // Giant brass/iron turbine sled
+      const tx = 14 + offset * 0.25;
+      ctx.fillStyle = "#78716c";
+      ctx.fillRect(tx, 355, 80, 56);
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath();
+      ctx.arc(tx + 40, 382, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(tx + 40, 382, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 8 stylized elephants (2 staggered rows of 4 for depth)
+      for (let i = 0; i < 8; i++) {
+        const row = i < 4 ? 0 : 1;
+        const col = i % 4;
+        const ex = 115 + col * 58 + row * 18 + offset * 0.25 + Math.sin(t * 4 + i) * 2;
+        const ey = 378 + row * 24 + Math.abs(Math.sin(t * 4.5 + i)) * 3;
+        ctx.fillStyle = row === 0 ? "#475569" : "#64748b";
+        // Body
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 20, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Head
+        ctx.beginPath();
+        ctx.arc(ex + 17, ey - 5, 10, 0, Math.PI * 2);
+        ctx.fill();
+        // Trunk
+        ctx.strokeStyle = row === 0 ? "#475569" : "#64748b";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(ex + 25, ey - 2);
+        ctx.quadraticCurveTo(ex + 31, ey + 9, ex + 24, ey + 14);
+        ctx.stroke();
+        // Royal gold caparison accent
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(ex - 9, ey - 12, 18, 8);
+        // Legs
+        ctx.fillStyle = row === 0 ? "#334155" : "#475569";
+        ctx.fillRect(ex - 12, ey + 8, 6, 13);
+        ctx.fillRect(ex + 4, ey + 8, 6, 13);
+      }
+
+      // Badge
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      drawRoundedRect(100, 446, 160, 28, 14);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("8 Mysore State Elephants", 180, 464);
+    }
+
+    function drawScene5(p, t) {
+      // Turbine + Animated 0 → 147 km counter
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#0f172a");
+      bg.addColorStop(0.5, "#1e3a5f");
+      bg.addColorStop(1, "#0f172a");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Power line poles & glowing cable
+      const poles = [60, 140, 220, 300];
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 4;
+      poles.forEach((px) => {
+        ctx.beginPath();
+        ctx.moveTo(px, 210);
+        ctx.lineTo(px, 315);
+        ctx.moveTo(px - 10, 220);
+        ctx.lineTo(px + 10, 220);
+        ctx.stroke();
+      });
+
+      // Sagging wire
+      ctx.strokeStyle = "#facc15";
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 232);
+      ctx.quadraticCurveTo(30, 245, 60, 220);
+      ctx.quadraticCurveTo(100, 238, 140, 220);
+      ctx.quadraticCurveTo(180, 238, 220, 220);
+      ctx.quadraticCurveTo(260, 238, 300, 220);
+      ctx.quadraticCurveTo(330, 238, 360, 220);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Energy packet moving across wire
+      const ex = (t * 210) % 360;
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(ex, 224 + Math.sin(ex * 0.08) * 6, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Spinning brass turbine wheel
+      ctx.save();
+      ctx.translate(180, 395);
+      ctx.rotate(t * 4.5);
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f59e0b";
+      for (let i = 0; i < 10; i++) {
+        ctx.rotate((Math.PI * 2) / 10);
+        ctx.fillRect(-7, -70, 14, 48);
+      }
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Rushing blue water jet hitting turbine
+      ctx.fillStyle = "rgba(56, 189, 248, 0.7)";
+      ctx.fillRect(0, 445, 165, 22);
+      ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
+      for (let i = 0; i < 8; i++) {
+        ctx.fillRect((t * 260 + i * 24) % 160, 450 + (i % 2) * 8, 14, 4);
+      }
+
+      // BIG LIVE COUNTER: 0 → 147 km (matches VO accurately!)
+      const km = Math.round(Math.min(1, p * 1.15) * 147);
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      drawRoundedRect(58, 72, 244, 78, 16);
+      ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 44px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${km} ಕಿ.ಮೀ`, 180, 120);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`${km} km → Kolar Gold Fields`, 180, 140);
+    }
+
+    function drawScene6(p, t) {
+      // Sweeping Karnataka map showing 147 km golden arc
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#1e3a8a");
+      bg.addColorStop(0.55, "#166534");
+      bg.addColorStop(1, "#064e3b");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Stylized landmass arc
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath();
+      ctx.ellipse(180, 340, 155, 195, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Golden arc Shivanasamudra -> KGF
+      const start = { x: 115, y: 415 };
+      const end = { x: 265, y: 245 };
+      ctx.strokeStyle = "rgba(250,204,21,0.28)";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      ctx.quadraticCurveTo(165, 290, end.x, end.y);
+      ctx.stroke();
+
+      // Animated drawing of golden arc
+      const drawP = Math.min(1, p * 1.4);
+      ctx.strokeStyle = "#facc15";
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      const segs = 30;
+      for (let i = 0; i <= segs * drawP; i++) {
+        const u = i / segs;
+        const x = (1 - u) * (1 - u) * start.x + 2 * (1 - u) * u * 165 + u * u * end.x;
+        const y = (1 - u) * (1 - u) * start.y + 2 * (1 - u) * u * 290 + u * u * end.y;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Pins
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(start.x, start.y, 10 + Math.sin(t * 5) * 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Shivanasamudra", start.x, start.y + 26);
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(end.x, end.y, 10 + Math.cos(t * 5) * 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.fillText("KGF (147 km)", end.x, end.y - 18);
+    }
+
+    function drawScene7(p, t) {
+      // 1905 Bengaluru Street — kerosene lamps switching to bright electric streetlights!
+      const litRatio = Math.max(0, Math.min(1, (p - 0.15) / 0.65));
+      const sky = ctx.createLinearGradient(0, 0, 0, 480);
+      sky.addColorStop(0, litRatio > 0.4 ? "#1e1b4b" : "#090d16");
+      sky.addColorStop(1, litRatio > 0.4 ? "#312e81" : "#111827");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Perspective street
+      ctx.fillStyle = "#1f2937";
+      ctx.beginPath();
+      ctx.moveTo(0, 440);
+      ctx.lineTo(145, 340);
+      ctx.lineTo(215, 340);
+      ctx.lineTo(360, 440);
+      ctx.lineTo(360, 640);
+      ctx.lineTo(0, 640);
+      ctx.closePath();
+      ctx.fill();
+
+      // Heritage arches silhouette
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 250, 95, 220);
+      ctx.fillRect(265, 250, 95, 220);
+
+      // Row of 5 streetlamps turning on sequentially
+      const lamps = [
+        { x: 90, y: 315, r: 95 },
+        { x: 270, y: 315, r: 95 },
+        { x: 120, y: 350, r: 65 },
+        { x: 240, y: 350, r: 65 },
+        { x: 180, y: 365, r: 50 }
+      ];
+      lamps.forEach((l, idx) => {
+        const threshold = idx / lamps.length;
+        const isOn = litRatio >= threshold;
+        // Post
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(l.x, l.y + 85);
+        ctx.lineTo(l.x, l.y);
+        ctx.stroke();
+
+        // Glow
+        if (isOn) {
+          const glow = ctx.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.r);
+          glow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+          glow.addColorStop(0.35, "rgba(250, 204, 21, 0.45)");
+          glow.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+        }
+
+        // Bulb
+        ctx.fillStyle = isOn ? "#fef9c3" : "#78350f";
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, isOn ? 8 : 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Date stamp
+      ctx.fillStyle = litRatio > 0.3 ? "#facc15" : "#94a3b8";
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(litRatio > 0.3 ? "⚡ Aug 5, 1905 — Electric!" : "Before 1905 — Kerosene Lamps", 180, 455);
+    }
+
+    function drawScene8(p, t) {
+      // Split: Silent KGF (2001) vs Glowing Shivanasamudra (120+ yrs)
+      const bg = ctx.createLinearGradient(0, 0, 360, 0);
+      bg.addColorStop(0, "#27272a");
+      bg.addColorStop(0.49, "#3f3f46");
+      bg.addColorStop(0.51, "#065f46");
+      bg.addColorStop(1, "#0d9488");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Divider
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(180, 150);
+      ctx.lineTo(180, 480);
+      ctx.stroke();
+
+      // Left: Closed KGF Mine
+      ctx.fillStyle = "#52525b";
+      ctx.beginPath();
+      ctx.arc(90, 355, 52, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = "#18181b";
+      ctx.beginPath();
+      ctx.arc(90, 355, 36, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = "#f87171";
+      ctx.font = "bold 15px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KGF", 90, 280);
+      ctx.fillStyle = "#e4e4e7";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("Closed 2001", 90, 390);
+
+      // Right: Active Shivanasamudra powerhouse
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(245, 290, 50, 90);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+      ctx.fillStyle = `rgba(250, 204, 21, ${0.4 + pulse * 0.5})`;
+      ctx.beginPath();
+      ctx.arc(270, 330, 26 + pulse * 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("Shivanasamudra", 270, 275);
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("Active 120+ yrs", 270, 405);
+    }
+
+    function drawScene9(p, t) {
+      // Golden hour CTA + Share icon + Confetti
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#14532d");
+      bg.addColorStop(0.5, "#0f766e");
+      bg.addColorStop(1, "#0b192c");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Confetti burst
+      const colors = ["#facc15", "#38bdf8", "#f87171", "#4ade80", "#f472b6"];
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2;
+        const dist = 30 + (p * 170) + (i % 3) * 18;
+        const cx = 180 + Math.cos(ang) * dist;
+        const cy = 290 + Math.sin(ang) * dist * 0.8 + p * p * 55;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillRect(cx, cy, 7, 7);
+      }
+
+      // Logo circle
+      ctx.fillStyle = "#1e3a8a";
+      ctx.beginPath();
+      ctx.arc(180, 260, 50, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("GM", 180, 271);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("GyanMotion Studio", 180, 332);
+
+      // Share pill
+      const bounce = Math.sin(t * 5) * 4;
+      ctx.fillStyle = "#facc15";
+      drawRoundedRect(85, 352 + bounce, 190, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText("+ ಫಾಲೋ ಮಾಡಿ • Share", 180, 379 + bounce);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("Mandya • KGF • Bengaluru", 180, 426);
+    }
+
+    function drawOverlay(scene, progressInScene) {
+      // Top watermark bar
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      drawRoundedRect(14, 16, 152, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("GyanMotion Studio", 26, 32);
+
+      // Top progress bars (Reel style)
+      const segW = (360 - 28 - (SCENES.length - 1) * 3) / SCENES.length;
+      SCENES.forEach((s, idx) => {
+        const bx = 14 + idx * (segW + 3);
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.fillRect(bx, 8, segW, 3);
+        if (currentTime >= s.end) {
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(bx, 8, segW, 3);
+        } else if (s.id === scene.id) {
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(bx, 8, segW * progressInScene, 3);
+        }
+      });
+
+      // Big Kinetic Keyword at Top (except Scene 5 which draws its live counter)
+      if (scene.keyword !== "COUNTER") {
+        const popScale = Math.min(1, progressInScene * 6);
+        ctx.save();
+        ctx.translate(180, 108);
+        ctx.scale(0.85 + 0.15 * popScale, 0.85 + 0.15 * popScale);
+        ctx.textAlign = "center";
+        ctx.font = "bold 32px sans-serif";
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "rgba(0,0,0,0.75)";
+        const kw = subtitleMode === "en" ? scene.keywordEn : scene.keyword;
+        ctx.strokeText(kw, 0, 0);
+        ctx.fillStyle = "#facc15";
+        ctx.fillText(kw, 0, 0);
+        ctx.restore();
+      }
+
+      // Bottom Subtitle Box
+      const boxY = 488;
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      drawRoundedRect(14, boxY, 332, 134, 14);
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      let cy = boxY + 28;
+      if (subtitleMode === "kn" || subtitleMode === "both") {
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillStyle = "#ffffff";
+        const knLines = wrapText(scene.kn, 300).slice(0, subtitleMode === "both" ? 3 : 4);
+        knLines.forEach((line) => {
+          ctx.fillText(line, 180, cy);
+          cy += 19;
+        });
+      }
+      if (subtitleMode === "both") cy += 4;
+      if (subtitleMode === "en" || subtitleMode === "both") {
+        ctx.font = subtitleMode === "en" ? "14px sans-serif" : "12px sans-serif";
+        ctx.fillStyle = subtitleMode === "en" ? "#ffffff" : "#fde047";
+        const enLines = wrapText(scene.en, 300).slice(0, subtitleMode === "both" ? 2 : 4);
+        enLines.forEach((line) => {
+          ctx.fillText(line, 180, cy);
+          cy += 17;
+        });
+      }
+    }
+
+    function renderFrame(t) {
+      const scene = getActiveScene(t);
+      const p = Math.max(0, Math.min(1, (t - scene.start) / (scene.end - scene.start)));
+
+      ctx.clearRect(0, 0, 360, 640);
+      switch (scene.id) {
+        case 1: drawScene1(p, t); break;
+        case 2: drawScene2(p, t); break;
+        case 3: drawScene3(p, t); break;
+        case 4: drawScene4(p, t); break;
+        case 5: drawScene5(p, t); break;
+        case 6: drawScene6(p, t); break;
+        case 7: drawScene7(p, t); break;
+        case 8: drawScene8(p, t); break;
+        case 9: drawScene9(p, t); break;
+      }
+      drawOverlay(scene, p);
+    }
+
+    function updateUI() {
+      const scene = getActiveScene(currentTime);
+      timeCurrent.textContent = formatTimeFull(currentTime);
+      sceneBadge.textContent = `Scene ${scene.id} / ${SCENES.length}`;
+      scrubber.value = currentTime;
+
+      document.querySelectorAll(".scene-item").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.id) === scene.id);
+      });
+    }
+
+    function tick(ts) {
+      if (!isPlaying) return;
+      if (lastTimestamp == null) lastTimestamp = ts;
+      const dt = ((ts - lastTimestamp) / 1000) * playbackRate;
+      lastTimestamp = ts;
+
+      currentTime += dt;
+      if (currentTime >= TOTAL_DURATION) {
+        currentTime = TOTAL_DURATION;
+        isPlaying = false;
+        playBtn.textContent = "Play";
+      }
+
+      const scene = getActiveScene(currentTime);
+      if (scene.id !== lastSceneId) {
+        lastSceneId = scene.id;
+        if (sfxEnabled) playSceneCue(scene.id);
+      }
+
+      renderFrame(currentTime);
+      updateUI();
+
+      if (isPlaying) requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (currentTime >= TOTAL_DURATION) currentTime = 0;
+      isPlaying = !isPlaying;
+      playBtn.textContent = isPlaying ? "Pause" : "Play";
+      lastTimestamp = null;
+      if (isPlaying) {
+        if (sfxEnabled) ensureAudio();
+        requestAnimationFrame(tick);
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentTime = 0;
+      lastSceneId = -1;
+      lastTimestamp = null;
+      renderFrame(currentTime);
+      updateUI();
+      if (!isPlaying) {
+        isPlaying = true;
+        playBtn.textContent = "Pause";
+        requestAnimationFrame(tick);
+      }
+    });
+
+    scrubber.addEventListener("input", () => {
+      currentTime = Number(scrubber.value);
+      lastSceneId = getActiveScene(currentTime).id;
+      renderFrame(currentTime);
+      updateUI();
+    });
+
+    speedSelect.addEventListener("change", () => {
+      playbackRate = Number(speedSelect.value);
+    });
+
+    sfxBtn.addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      sfxBtn.textContent = sfxEnabled ? "SFX: On" : "SFX: Off";
+      if (sfxEnabled) {
+        ensureAudio();
+        playSceneCue(getActiveScene(currentTime).id);
+      }
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        subtitleMode = btn.dataset.lang;
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("bg-[var(--primary)]", active);
+          b.classList.toggle("text-[var(--primary-foreground)]", active);
+        });
+        renderFrame(currentTime);
+      });
+    });
+
+    window.addEventListener("themechange", () => renderFrame(currentTime));
+
+    // Initial render
+    renderFrame(0);
+    updateUI();
+  </script>
+</body>
+</html>
