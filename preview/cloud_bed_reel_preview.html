@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Bed Mystery — GyanMotion Studio 9:16 Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    canvas#reelCanvas {
+      aspect-ratio: 9 / 16;
+      display: block;
+    }
+    .scene-item.active {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 12%, var(--card));
+    }
+    .scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--border);
+      outline: none;
+    }
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: var(--primary);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Mulbagal • Kaiwara • Chikkaballapur — Cloud Bed Science</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          GyanMotion Studio • 68-second animated storyboard • 9 scenes • Live elevation &amp; inversion visuals
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">9:16 Vertical</span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">01:26.6 Total</span>
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Player Column -->
+      <div class="lg:col-span-5 flex flex-col items-center gap-3">
+        <div class="w-full max-w-[330px] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-lg">
+          <canvas id="reelCanvas" width="360" height="640" class="w-full h-auto"></canvas>
+        </div>
+
+        <!-- Scrubber & Controls -->
+        <div class="w-full max-w-[330px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+          <div class="space-y-1.5">
+            <input id="scrubber" type="range" min="0" max="86.6" step="0.05" value="0" class="scrubber w-full" />
+            <div class="flex items-center justify-between text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+              <span id="timeCurrent">00:00.0</span>
+              <span id="sceneBadge" class="text-[var(--foreground)] font-sans font-medium">Scene 1 / 9</span>
+              <span>01:26.6</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="playBtn" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+                Play
+              </button>
+              <button id="restartBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--foreground)] text-xs hover:opacity-80 transition cursor-pointer">
+                Restart
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="speedSelect" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs cursor-pointer">
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+              </select>
+              <button id="sfxBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] text-xs hover:opacity-80 transition cursor-pointer">
+                SFX: Off
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-[var(--border)] text-xs">
+            <span class="text-[var(--muted-foreground)]">Subtitles</span>
+            <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
+              <button data-lang="kn" class="lang-btn px-2.5 py-1 cursor-pointer">KN</button>
+              <button data-lang="en" class="lang-btn px-2.5 py-1 border-l border-[var(--border)] cursor-pointer">EN</button>
+              <button data-lang="both" class="lang-btn px-2.5 py-1 border-l border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Both</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storyboard List Column -->
+      <div class="lg:col-span-7 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">Scene-by-Scene Storyboard</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Click any scene to jump</span>
+        </div>
+        <div id="sceneList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_DURATION = 86.6;
+
+    const SCENES = [
+      {
+        id: 1,
+        start: 0,
+        end: 6.6,
+        title: "Hook: Cloud Bed Right Near Bengaluru",
+        keyword: "ಮೋಡಗಳ ಹಾಸಿಗೆ!",
+        keywordEn: "CLOUD BED!",
+        kn: "ನಮ್ಮ ಮುಳಬಾಗಿಲು, ಕೈವಾರ, ಚಿಕ್ಕಬಳ್ಳಾಪುರದಲ್ಲಿ ಬೆಳಗ್ಗೆ ಬೆಳಗ್ಗೆ ಮೋಡಗಳ ಸಮುದ್ರ ಹೇಗೆ ಬರುತ್ತೆ ಗೊತ್ತಾ?",
+        en: "Ever wondered how a sea of clouds magically appears around Mulbagal, Kaiwara, and Chikkaballapur every winter morning?",
+        sfx: "Soft wind whoosh + sunrise chime"
+      },
+      {
+        id: 2,
+        start: 6.6,
+        end: 13.4,
+        title: "Location Map: The 3-Hill Belt",
+        keyword: "ಮುಳಬಾಗಿಲು • ಕೈವಾರ",
+        keywordEn: "3-HILL BELT",
+        kn: "ಇದು ಹಿಮಾಲಯ ಅಲ್ಲ! ಬರೀ 60–100 ಕಿ.ಮೀ ದೂರದ ನಮ್ಮ ಕೋಲಾರ ಮತ್ತು ಚಿಕ್ಕಬಳ್ಳಾಪುರದ ಬೆಟ್ಟಗಳು.",
+        en: "This isn't the Himalayas! These are rocky hills right in Kolar and Chikkaballapur, just 60–100 km from Bengaluru.",
+        sfx: "Map zoom swoosh + pin pings"
+      },
+      {
+        id: 3,
+        start: 13.4,
+        end: 20.4,
+        title: "Question: Why Not Real Rain Clouds?",
+        keyword: "ಇದು ಮಳೆ ಮೋಡ ಅಲ್ಲ!",
+        keywordEn: "NOT RAIN CLOUDS?",
+        kn: "ಆಕಾಶದಲ್ಲಿ ಮಳೆ ಮೋಡಗಳೇ ಇಲ್ಲ... ಆದ್ರೂ ಬೆಟ್ಟದ ಕೆಳಗೆ ಬಿಳಿ ಹತ್ತಿಯಂಥ ಹಾಸಿಗೆ! ಇದು ಹೇಗೆ ಸಾಧ್ಯ?",
+        en: "There are zero rain clouds in the sky — yet a white cotton blanket fills the valleys! How does that happen?",
+        sfx: "Calm night crickets + curiosity ding"
+      },
+      {
+        id: 4,
+        start: 20.4,
+        end: 29.2,
+        title: "Step 1: Night Cooling & Cold Air Sinks",
+        keyword: "ರಾತ್ರಿ ತಂಪಾಗುತ್ತೆ!",
+        keywordEn: "COLD AIR SINKS",
+        kn: "ಚಳಿಗಾಲದ ಶುಭ್ರ ರಾತ್ರಿಯಲ್ಲಿ ನೆಲ ಬೇಗ ತಂಪಾಗುತ್ತೆ. ತಂಪಾದ ಗಾಳಿ ಭಾರವಾಗೋದ್ರಿಂದ, ನಿಧಾನವಾಗಿ ಕಣಿವೆಗಳಲ್ಲಿ ಸೇರಿಕೊಳ್ಳುತ್ತೆ.",
+        en: "On clear winter nights, the ground loses heat fast. Cold air is heavier, so it slowly sinks into the valleys below.",
+        sfx: "Cool breeze swoosh"
+      },
+      {
+        id: 5,
+        start: 29.2,
+        end: 41.5,
+        title: "Step 2: Elevation & Inversion Lid",
+        keyword: "COUNTER",
+        keywordEn: "COUNTER",
+        kn: "ಇದಕ್ಕೆ 'ಟೆಂಪರೇಚರ್ ಇನ್ವರ್ಶನ್' ಅಂತಾರೆ! ಮೇಲೆ ಬಿಸಿ ಗಾಳಿ ಮುಚ್ಚಳದಂತೆ ಕೂತು, 900–1,478 ಮೀಟರ್ ಎತ್ತರದ ಬೆಟ್ಟಗಳ ಮಧ್ಯೆ ತಂಪು ಗಾಳಿಯನ್ನ ಬಂಧಿಸುತ್ತೆ!",
+        en: "It's called Temperature Inversion! A warm air layer acts like a lid, trapping cool moist air between peaks up to 1,478 m high.",
+        sfx: "Rising synth + lock thud"
+      },
+      {
+        id: 6,
+        start: 41.5,
+        end: 48.2,
+        title: "Step 3: Radiation Fog = Cloud Bed!",
+        keyword: "ರೇಡಿಯೇಷನ್ ಫಾಗ್!",
+        keywordEn: "RADIATION FOG!",
+        kn: "ತಂಪು ತೇವಾಂಶ ಸೇರಿ ಲಕ್ಷಾಂತರ ನೀರಿನ ಹನಿಗಳಾಗುತ್ತವೆ — ಅದೇ ನಾವು ನೋಡುವ ವೈರಲ್ 'ಕ್ಲೌಡ್ ಬೆಡ್'!",
+        en: "The trapped moisture condenses into millions of tiny droplets — creating the viral 'cloud bed'!",
+        sfx: "Soft airy shimmer"
+      },
+      {
+        id: 7,
+        start: 48.2,
+        end: 58.2,
+        title: "Twist: Why It Vanishes After Sunrise",
+        keyword: "2 ಗಂಟೆಯಲ್ಲಿ ಮಾಯ!",
+        keywordEn: "GONE IN 2 HRS!",
+        kn: "ಆಮೇಲೆ ಒಂದು ಟ್ವಿಸ್ಟ್! ಸೂರ್ಯ ಹುಟ್ಟಿದ 1–2 ಗಂಟೆಯಲ್ಲೇ ನೆಲ ಬಿಸಿಯಾಗಿ ಆ ಬಿಸಿ ಗಾಳಿ ಮುಚ್ಚಳ ಒಡೆದುಹೋಗುತ್ತೆ — ಮೋಡ ಕ್ಷಣದಲ್ಲೇ ಮಾಯ!",
+        en: "Then a twist! Within 1–2 hours of sunrise, the ground warms up, breaks the lid, and the entire cloud bed vanishes!",
+        sfx: "Warm sunrise swell → whoosh out"
+      },
+      {
+        id: 8,
+        start: 58.2,
+        end: 66.8,
+        title: "Best Time & Viewpoints",
+        keyword: "ನವೆಂಬರ್ – ಜನವರಿ",
+        keywordEn: "NOV – JAN • 5:30 AM",
+        kn: "ಬೆಸ್ಟ್ ಟೈಮ್? ನವೆಂಬರ್‌ನಿಂದ ಜನವರಿ, ಬೆಳಗ್ಗೆ 5:30 ರಿಂದ 7:00 ಗಂಟೆ! ಸ್ಕಂದಗಿರಿ, ನಂದಿಬೆಟ್ಟ, ಕೈವಾರ ಬೆಟ್ಟ.",
+        en: "Best time: Nov–Jan, 5:30–7:00 AM! Skandagiri, Nandi Hills, and Kaiwara Betta sit right above the fog line.",
+        sfx: "Crisp tick chime"
+      },
+      {
+        id: 9,
+        start: 66.8,
+        end: 86.6,
+        title: "CTA: Book Trek & Follow GyanMotion Studio",
+        keyword: "ಟ್ರೆಕ್ ಬುಕ್ ಮಾಡಿ!",
+        keywordEn: "BOOK YOUR TREK!",
+        kn: "ಹಾಗಾದ್ರೆ ಈ ಮೋಡಗಳ ಸಮುದ್ರ ನೋಡ್ಬೇಕಾ? ನಿಮ್ಮ ಮುಂದಿನ ಸನ್‌ರೈಸ್ ಟ್ರೆಕ್‌ಗಾಗಿ ಇವತ್ತೇ ಅರಣ್ಯ ವಿಹಾರ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ! ಜ್ಞಾನ ಮೋಷನ್ ಸ್ಟುಡಿಯೋ ಫಾಲೋ ಮಾಡಿ!",
+        en: "Want to see this sea of clouds live? Book your sunrise trek on the Aranya Vihaara website today & follow GyanMotion Studio!",
+        sfx: "Pop + confetti ding"
+      }
+    ];
+
+    const canvas = document.getElementById("reelCanvas");
+    const ctx = canvas.getContext("2d");
+    const scrubber = document.getElementById("scrubber");
+    const playBtn = document.getElementById("playBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const speedSelect = document.getElementById("speedSelect");
+    const sfxBtn = document.getElementById("sfxBtn");
+    const timeCurrent = document.getElementById("timeCurrent");
+    const sceneBadge = document.getElementById("sceneBadge");
+    const sceneList = document.getElementById("sceneList");
+
+    let currentTime = 0;
+    let isPlaying = false;
+    let lastTimestamp = null;
+    let playbackRate = 1;
+    let subtitleMode = "both";
+    let sfxEnabled = false;
+    let lastSceneId = -1;
+    let audioCtx = null;
+
+    SCENES.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.className = "scene-item w-full text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] transition cursor-pointer hover:opacity-95";
+      btn.dataset.id = s.id;
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-semibold text-[var(--foreground)]">${s.id}. ${s.title}</span>
+          <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${formatTimeShort(s.start)}–${formatTimeShort(s.end)}</span>
+        </div>
+        <p class="text-xs text-[var(--foreground)] leading-snug">${s.kn}</p>
+        <p class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5 italic">${s.en}</p>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1.5 flex items-center gap-1.5">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+          <span>SFX: ${s.sfx}</span>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        currentTime = s.start + 0.01;
+        scrubber.value = currentTime;
+        lastSceneId = -1;
+        if (sfxEnabled) playSceneCue(s.id);
+        renderFrame(currentTime);
+        updateUI();
+      });
+      sceneList.appendChild(btn);
+    });
+
+    function formatTimeShort(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function formatTimeFull(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const d = Math.floor((sec % 1) * 10);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${d}`;
+    }
+
+    function getActiveScene(t) {
+      return SCENES.find((s) => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playSceneCue(sceneId) {
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const freqs = { 1: 261.63, 2: 329.63, 3: 293.66, 4: 196.0, 5: 392.0, 6: 440.0, 7: 523.25, 8: 587.33, 9: 659.25 };
+        osc.type = sceneId === 5 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freqs[sceneId] || 300, now);
+        osc.frequency.exponentialRampToValueAtTime((freqs[sceneId] || 300) * 1.25, now + 0.18);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawCloudSea(yBase, t, alpha = 0.92, layers = 3) {
+      ctx.save();
+      for (let l = 0; l < layers; l++) {
+        ctx.fillStyle = l === 0 ? `rgba(255,255,255,${alpha})` : l === 1 ? `rgba(226,232,240,${alpha * 0.9})` : `rgba(203,213,225,${alpha * 0.85})`;
+        const ly = yBase + l * 18;
+        ctx.beginPath();
+        ctx.moveTo(0, 640);
+        ctx.lineTo(0, ly);
+        for (let i = 0; i <= 8; i++) {
+          const cx = i * 48 + Math.sin(t * 0.9 + l + i) * 6;
+          const r = 30 + ((i * 13 + l * 7) % 16);
+          ctx.arc(cx, ly + Math.cos(t * 0.7 + i) * 4, r, Math.PI, 0);
+        }
+        ctx.lineTo(360, 640);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawHillRange(color, peaks, baseY = 500) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      peaks.forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.lineTo(360, baseY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Scene 1: Golden sunrise above rolling cloud bed
+    function drawScene1(p, t) {
+      const sky = ctx.createLinearGradient(0, 0, 0, 480);
+      sky.addColorStop(0, "#1e1b4b");
+      sky.addColorStop(0.45, "#9a3412");
+      sky.addColorStop(0.85, "#fb923c");
+      sky.addColorStop(1, "#fef08a");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Rising sun
+      const sy = 330 - p * 45;
+      const sg = ctx.createRadialGradient(180, sy, 12, 180, sy, 110);
+      sg.addColorStop(0, "#fef9c3");
+      sg.addColorStop(0.35, "rgba(251,191,36,0.65)");
+      sg.addColorStop(1, "rgba(251,191,36,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(40, sy - 110, 280, 220);
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.arc(180, sy, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Distant hills poking through
+      drawHillRange("#334155", [[0, 340], [65, 255], [140, 360], [235, 275], [310, 345], [360, 290]], 520);
+      drawCloudSea(365, t, 0.94, 3);
+      drawHillRange("#0f172a", [[0, 440], [85, 345], [150, 455], [275, 415], [360, 470]], 640);
+    }
+
+    // Scene 2: Map zoom showing Chikkaballapur, Kaiwara, Mulbagal
+    function drawScene2(p, t) {
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#064e3b");
+      bg.addColorStop(1, "#0f2e1f");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Subtle contour ellipses
+      for (let i = 0; i < 4; i++) {
+        ctx.strokeStyle = `rgba(74,222,128,${0.12 + i * 0.05})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(180, 315, 160 - i * 32, 120 - i * 24, -0.1, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Connecting highway line
+      ctx.strokeStyle = "#fde047";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(85, 275);
+      ctx.lineTo(185, 315);
+      ctx.lineTo(280, 355);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pts = [
+        { x: 85, y: 275, label: "Chikkaballapur", sub: "1,478 m", col: "#38bdf8" },
+        { x: 185, y: 315, label: "Kaiwara", sub: "1,166 m", col: "#facc15" },
+        { x: 280, y: 355, label: "Mulbagal", sub: "Hills", col: "#fb7185" }
+      ];
+      pts.forEach((pt, i) => {
+        const pulse = 10 + ((t * 24 + i * 11) % 26);
+        ctx.strokeStyle = pt.col;
+        ctx.globalAlpha = Math.max(0, 1 - pulse / 36);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = pt.col;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pt.label, pt.x, pt.y - 16);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(pt.sub, pt.x, pt.y + 24);
+      });
+
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      drawRoundedRect(75, 420, 210, 32, 16);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("60–100 km from Bengaluru", 180, 440);
+    }
+
+    // Scene 3: Clear starry sky vs cloud blanket below + ?
+    function drawScene3(p, t) {
+      const sky = ctx.createLinearGradient(0, 0, 0, 640);
+      sky.addColorStop(0, "#020617");
+      sky.addColorStop(0.55, "#0f172a");
+      sky.addColorStop(1, "#1e293b");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Stars (clear sky = zero rain clouds!)
+      ctx.fillStyle = "#fff";
+      for (let i = 0; i < 34; i++) {
+        ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t * 2 + i));
+        ctx.fillRect((i * 53) % 360, 120 + (i * 37) % 160, 2.2, 2.2);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Clear Sky — 0 Rain Clouds", 180, 165);
+
+      // Cloud bed below hills
+      drawHillRange("#1e293b", [[0, 370], [80, 290], [180, 420], [285, 295], [360, 380]], 520);
+      drawCloudSea(390, t, 0.88, 2);
+
+      // Bouncing question mark
+      const bounce = Math.abs(Math.sin(t * 4.5)) * 10;
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 76px sans-serif";
+      ctx.fillText("?", 180, 345 - bounce);
+    }
+
+    // Scene 4: Night radiational cooling & cold air sinking arrows
+    function drawScene4(p, t) {
+      const sky = ctx.createLinearGradient(0, 0, 0, 640);
+      sky.addColorStop(0, "#0b192c");
+      sky.addColorStop(1, "#1e3a5f");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Heat arrows escaping UP to space
+      ctx.strokeStyle = "rgba(251,146,60,0.85)";
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 3; i++) {
+        const ax = 90 + i * 90;
+        const ay = 260 - ((t * 50 + i * 30) % 90);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay + 28);
+        ctx.lineTo(ax, ay);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ax - 5, ay + 7);
+        ctx.lineTo(ax, ay);
+        ctx.lineTo(ax + 5, ay + 7);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#fdba74";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Heat escapes upward", 180, 165);
+
+      // Valley bowl
+      drawHillRange("#14532d", [[0, 260], [105, 340], [180, 445], [255, 340], [360, 260]], 640);
+
+      // Cold blue air sinking downhill into valley
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3.5;
+      const slide = (t * 45) % 60;
+      // Left slope
+      ctx.beginPath();
+      ctx.moveTo(35 + slide, 305 + slide * 0.8);
+      ctx.lineTo(75 + slide, 338 + slide * 0.8);
+      ctx.stroke();
+      // Right slope
+      ctx.beginPath();
+      ctx.moveTo(325 - slide, 305 + slide * 0.8);
+      ctx.lineTo(285 - slide, 338 + slide * 0.8);
+      ctx.stroke();
+
+      // Cool pool forming at bottom
+      const poolAlpha = Math.min(0.75, 0.25 + p * 0.55);
+      ctx.fillStyle = `rgba(56,189,248,${poolAlpha})`;
+      ctx.beginPath();
+      ctx.ellipse(180, 430, 110, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("Heavy Cold Air Pools Here", 180, 435);
+    }
+
+    // Scene 5: Temperature Inversion Lid + Synced 900 -> 1,478 m counter
+    function drawScene5(p, t) {
+      const sky = ctx.createLinearGradient(0, 0, 0, 640);
+      sky.addColorStop(0, "#451a03");
+      sky.addColorStop(0.42, "#9a3412");
+      sky.addColorStop(0.48, "#0c4a6e");
+      sky.addColorStop(1, "#082f49");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Warm Air LID band
+      ctx.fillStyle = "rgba(251,146,60,0.28)";
+      ctx.fillRect(0, 195, 360, 72);
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, 267);
+      ctx.lineTo(360, 267);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#fed7aa";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("WARM AIR LID (Temperature Inversion)", 180, 236);
+
+      // Hills poking above lid
+      drawHillRange("#1e293b", [[0, 390], [65, 225], [140, 435], [275, 205], [360, 395]], 640);
+      // Trapped cold air + rising fog droplets
+      drawCloudSea(320, t, 0.85, 2);
+
+      // Animated elevation counter: 900 -> 1,478 m
+      const elev = Math.round(900 + Math.min(1, p * 1.15) * (1478 - 900));
+      ctx.fillStyle = "rgba(0,0,0,0.58)";
+      drawRoundedRect(58, 72, 244, 78, 16);
+      ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText(`${elev.toLocaleString("en-IN")} ಮೀ`, 180, 118);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`Valley ~900 m → Nandi/Skandagiri ~${elev} m`, 180, 140);
+    }
+
+    // Scene 6: Radiation Fog Condensation Close-Up
+    function drawScene6(p, t) {
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#0f172a");
+      bg.addColorStop(1, "#334155");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Glowing condensed droplets floating together
+      for (let i = 0; i < 36; i++) {
+        const angle = i * 2.1 + t * 0.5;
+        const spread = 120 - p * 45;
+        const dx = 180 + Math.cos(angle) * ((i % 7) * 20 + spread * 0.25);
+        const dy = 290 + Math.sin(i * 1.7 + t * 0.7) * 75;
+        const r = 10 + (i % 4) * 5;
+        const g = ctx.createRadialGradient(dx, dy, 2, dx, dy, r);
+        g.addColorStop(0, "rgba(255,255,255,0.92)");
+        g.addColorStop(1, "rgba(186,230,253,0.08)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(dx, dy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawCloudSea(365, t, 0.95, 3);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Vapor → Dew Point → Millions of Droplets", 180, 445);
+    }
+
+    // Scene 7: Sunrise breaks the inversion lid & cloud bed vanishes
+    function drawScene7(p, t) {
+      const warm = Math.min(1, p * 1.2);
+      const sky = ctx.createLinearGradient(0, 0, 0, 640);
+      sky.addColorStop(0, warm > 0.5 ? "#0284c7" : "#1e1b4b");
+      sky.addColorStop(0.7, warm > 0.5 ? "#7dd3fc" : "#fb923c");
+      sky.addColorStop(1, "#fef08a");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 360, 640);
+
+      // Rising bright sun
+      const sy = 310 - warm * 115;
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(180, sy, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sun rays breaking down
+      ctx.strokeStyle = "rgba(254,240,138,0.65)";
+      ctx.lineWidth = 3;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(180 + i * 26, sy + 42);
+        ctx.lineTo(180 + i * 52, 410);
+        ctx.stroke();
+      }
+
+      drawHillRange("#14532d", [[0, 360], [80, 280], [180, 430], [280, 275], [360, 360]], 640);
+
+      // Evaporating cloud bed fading out
+      const fogAlpha = Math.max(0.06, 0.94 * (1 - p * 0.95));
+      drawCloudSea(365 - p * 60, t, fogAlpha, 2);
+
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      drawRoundedRect(65, 428, 230, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("7:30–8:30 AM: Lid breaks → Fog clears!", 180, 447);
+    }
+
+    // Scene 8: Best Season & Viewpoints Card
+    function drawScene8(p, t) {
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#0f172a");
+      bg.addColorStop(1, "#134e4a");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      const cards = [
+        { y: 185, label: "Best Season", val: "Nov – Jan (Winter)" },
+        { y: 265, label: "Golden Window", val: "5:30 AM – 7:00 AM" },
+        { y: 345, label: "Top Peaks", val: "Skandagiri • Nandi • Kaiwara" }
+      ];
+      cards.forEach((c, i) => {
+        const show = Math.min(1, Math.max(0, (p - i * 0.14) * 3.5));
+        ctx.save();
+        ctx.globalAlpha = show;
+        ctx.fillStyle = "rgba(255,255,255,0.1)";
+        drawRoundedRect(32, c.y, 296, 62, 14);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(250,204,21,0.5)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(c.label.toUpperCase(), 50, c.y + 23);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText(c.val, 50, c.y + 46);
+        ctx.restore();
+      });
+    }
+
+    // Scene 9: GyanMotion Studio CTA + Confetti
+    function drawScene9(p, t) {
+      const bg = ctx.createLinearGradient(0, 0, 0, 640);
+      bg.addColorStop(0, "#14532d");
+      bg.addColorStop(0.5, "#0f766e");
+      bg.addColorStop(1, "#0b192c");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 360, 640);
+
+      const colors = ["#facc15", "#38bdf8", "#fb7185", "#4ade80", "#f472b6"];
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2;
+        const dist = 30 + p * 165 + (i % 3) * 18;
+        const cx = 180 + Math.cos(ang) * dist;
+        const cy = 285 + Math.sin(ang) * dist * 0.8 + p * p * 55;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillRect(cx, cy, 7, 7);
+      }
+
+      ctx.fillStyle = "#1e3a8a";
+      ctx.beginPath();
+      ctx.arc(180, 260, 50, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("GM", 180, 271);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("GyanMotion Studio", 180, 332);
+
+      const bounce = Math.sin(t * 5) * 4;
+      ctx.fillStyle = "#facc15";
+      drawRoundedRect(85, 352 + bounce, 190, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText("+ ಫಾಲೋ ಮಾಡಿ • Share", 180, 379 + bounce);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("Book at aranyavihaara.karnataka.gov.in", 180, 426);
+    }
+
+    function drawOverlay(scene, progressInScene) {
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      drawRoundedRect(14, 16, 152, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("GyanMotion Studio", 26, 32);
+
+      const segW = (360 - 28 - (SCENES.length - 1) * 3) / SCENES.length;
+      SCENES.forEach((s, idx) => {
+        const bx = 14 + idx * (segW + 3);
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.fillRect(bx, 8, segW, 3);
+        if (currentTime >= s.end) {
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(bx, 8, segW, 3);
+        } else if (s.id === scene.id) {
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(bx, 8, segW * progressInScene, 3);
+        }
+      });
+
+      if (scene.keyword !== "COUNTER") {
+        const popScale = Math.min(1, progressInScene * 6);
+        ctx.save();
+        ctx.translate(180, 108);
+        ctx.scale(0.85 + 0.15 * popScale, 0.85 + 0.15 * popScale);
+        ctx.textAlign = "center";
+        ctx.font = "bold 30px sans-serif";
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "rgba(0,0,0,0.75)";
+        const kw = subtitleMode === "en" ? scene.keywordEn : scene.keyword;
+        ctx.strokeText(kw, 0, 0);
+        ctx.fillStyle = "#facc15";
+        ctx.fillText(kw, 0, 0);
+        ctx.restore();
+      }
+
+      const boxY = 488;
+      ctx.fillStyle = "rgba(0,0,0,0.7)";
+      drawRoundedRect(14, boxY, 332, 134, 14);
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      let cy = boxY + 28;
+      if (subtitleMode === "kn" || subtitleMode === "both") {
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillStyle = "#ffffff";
+        const knLines = wrapText(scene.kn, 300).slice(0, subtitleMode === "both" ? 3 : 4);
+        knLines.forEach((line) => {
+          ctx.fillText(line, 180, cy);
+          cy += 18;
+        });
+      }
+      if (subtitleMode === "both") cy += 4;
+      if (subtitleMode === "en" || subtitleMode === "both") {
+        ctx.font = subtitleMode === "en" ? "13px sans-serif" : "11.5px sans-serif";
+        ctx.fillStyle = subtitleMode === "en" ? "#ffffff" : "#fde047";
+        const enLines = wrapText(scene.en, 300).slice(0, subtitleMode === "both" ? 2 : 4);
+        enLines.forEach((line) => {
+          ctx.fillText(line, 180, cy);
+          cy += 16;
+        });
+      }
+    }
+
+    function renderFrame(t) {
+      const scene = getActiveScene(t);
+      const p = Math.max(0, Math.min(1, (t - scene.start) / (scene.end - scene.start)));
+      ctx.clearRect(0, 0, 360, 640);
+      switch (scene.id) {
+        case 1: drawScene1(p, t); break;
+        case 2: drawScene2(p, t); break;
+        case 3: drawScene3(p, t); break;
+        case 4: drawScene4(p, t); break;
+        case 5: drawScene5(p, t); break;
+        case 6: drawScene6(p, t); break;
+        case 7: drawScene7(p, t); break;
+        case 8: drawScene8(p, t); break;
+        case 9: drawScene9(p, t); break;
+      }
+      drawOverlay(scene, p);
+    }
+
+    function updateUI() {
+      const scene = getActiveScene(currentTime);
+      timeCurrent.textContent = formatTimeFull(currentTime);
+      sceneBadge.textContent = `Scene ${scene.id} / ${SCENES.length}`;
+      scrubber.value = currentTime;
+      document.querySelectorAll(".scene-item").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.id) === scene.id);
+      });
+    }
+
+    function tick(ts) {
+      if (!isPlaying) return;
+      if (lastTimestamp == null) lastTimestamp = ts;
+      const dt = ((ts - lastTimestamp) / 1000) * playbackRate;
+      lastTimestamp = ts;
+      currentTime += dt;
+      if (currentTime >= TOTAL_DURATION) {
+        currentTime = TOTAL_DURATION;
+        isPlaying = false;
+        playBtn.textContent = "Play";
+      }
+      const scene = getActiveScene(currentTime);
+      if (scene.id !== lastSceneId) {
+        lastSceneId = scene.id;
+        if (sfxEnabled) playSceneCue(scene.id);
+      }
+      renderFrame(currentTime);
+      updateUI();
+      if (isPlaying) requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (currentTime >= TOTAL_DURATION) currentTime = 0;
+      isPlaying = !isPlaying;
+      playBtn.textContent = isPlaying ? "Pause" : "Play";
+      lastTimestamp = null;
+      if (isPlaying) {
+        if (sfxEnabled) ensureAudio();
+        requestAnimationFrame(tick);
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentTime = 0;
+      lastSceneId = -1;
+      lastTimestamp = null;
+      renderFrame(currentTime);
+      updateUI();
+      if (!isPlaying) {
+        isPlaying = true;
+        playBtn.textContent = "Pause";
+        requestAnimationFrame(tick);
+      }
+    });
+
+    scrubber.addEventListener("input", () => {
+      currentTime = Number(scrubber.value);
+      lastSceneId = getActiveScene(currentTime).id;
+      renderFrame(currentTime);
+      updateUI();
+    });
+
+    speedSelect.addEventListener("change", () => {
+      playbackRate = Number(speedSelect.value);
+    });
+
+    sfxBtn.addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      sfxBtn.textContent = sfxEnabled ? "SFX: On" : "SFX: Off";
+      if (sfxEnabled) {
+        ensureAudio();
+        playSceneCue(getActiveScene(currentTime).id);
+      }
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        subtitleMode = btn.dataset.lang;
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("bg-[var(--primary)]", active);
+          b.classList.toggle("text-[var(--primary-foreground)]", active);
+        });
+        renderFrame(currentTime);
+      });
+    });
+
+    window.addEventListener("themechange", () => renderFrame(currentTime));
+    renderFrame(0);
+    updateUI();
+  </script>
+</body>
+</html>
